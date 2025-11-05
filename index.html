@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPOT AND BOOK - Location Booking Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/modules/modals.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <script type="module" src="js/app.js"></script>
+    <script src="js/modules/adminDashboard.js"></script>
+</head>
+
+<body>
+    <!-- Review Modal -->
+    <div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4">
+                <div class="modal-header">
+                    <h5 class="modal-title">Rate & Review</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="reviewForm">
+                        <input type="hidden" id="reviewBookingId">
+                        <div class="mb-3">
+                            <label class="form-label">Rating (1–5)</label>
+                            <input type="number" min="1" max="5" class="form-control" id="rating" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Your Review</label>
+                            <textarea class="form-control" id="reviewText" rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Submit Review</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 shadow">
+                <div class="modal-header">
+                    <h5 class="modal-title">Book Place</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="bookingForm">
+                        <input type="hidden" id="bookingPlaceId">
+
+                        <div class="mb-3">
+                            <label class="form-label">Select Date</label>
+                            <input type="date" class="form-control" id="bookingDate" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Select Time</label>
+                            <input type="time" class="form-control" id="bookingTime" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Number of Hours</label>
+                            <input type="number" class="form-control" id="bookingHours" min="1" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Special Requirements</label>
+                            <textarea class="form-control" id="bookingSpecial" rows="2"
+                                placeholder="Optional"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-calendar-check"></i> Confirm Booking
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container hero-content">
+            <div class="row">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-4">SPOT AND BOOK</h1>
+                    <p class="lead mb-4">Discover and book amazing locations and services near you</p>
+                    <div class="d-flex gap-3">
+                        <button class="btn btn-light btn-lg" id="homeLoginBtn">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                        </button>
+                        <button class="btn btn-outline-light btn-lg" id="homeSignupBtn">
+                            <i class="bi bi-person-plus me-2"></i>Sign Up
+                        </button>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-lg"
+                            placeholder="Search for locations or services..." id="heroSearch">
+                        <button class="btn btn-light btn-lg" type="button">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Home Page Content -->
+    <div id="homePage" class="container mb-5">
+        <div class="home-features">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="card-body">
+                            <i class="bi bi-geo-alt feature-icon"></i>
+                            <h4>Find Locations</h4>
+                            <p>Discover amazing locations and services near you with our easy-to-use search.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="card-body">
+                            <i class="bi bi-calendar-check feature-icon"></i>
+                            <h4>Book Instantly</h4>
+                            <p>Reserve your spot with just a few clicks. No waiting, no hassle.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="card-body">
+                            <i class="bi bi-star feature-icon"></i>
+                            <h4>Rate & Review</h4>
+                            <p>Share your experience and help others make informed decisions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center py-5">
+            <h2 class="mb-4">Ready to Get Started?</h2>
+            <p class="lead mb-4">Join thousands of users who are already discovering and booking amazing locations.</p>
+        </div>
+    </div>
+
+    <!-- Auth Section -->
+    <div id="authSection" class="container mb-5 hidden">
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="card auth-card">
+                    <div class="card-body p-4">
+                        <!-- Auth Tabs -->
+                        <ul class="nav nav-tabs nav-justified mb-4" id="authTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="login-tab" data-bs-toggle="tab"
+                                    data-bs-target="#login" type="button">Login</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="signup-tab" data-bs-toggle="tab" data-bs-target="#signup"
+                                    type="button">Sign Up</button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content" id="authTabContent">
+                            <!-- Login Tab -->
+                            <div class="tab-pane fade show active" id="login" role="tabpanel">
+                                <h4 class="text-center mb-4">Login to Your Account</h4>
+
+                                <div id="loginAlert" class="alert alert-danger hidden" role="alert">
+                                    Invalid email or password. Please try again.
+                                </div>
+
+                                <form id="loginForm">
+                                    <div class="mb-3">
+                                        <label for="loginEmail" class="form-label">Email Address</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                            <input type="email" class="form-control" id="loginEmail" required>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="loginPassword" class="form-label">Password</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                            <input type="password" class="form-control" id="loginPassword" required>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="userRole" class="form-label">Login As</label>
+                                        <select class="form-select" id="userRole" required>
+                                            <option value="">Select Role</option>
+                                            <option value="user">User</option>
+                                            <option value="owner">Owner</option>
+                                            <option value="admin">Admin</option>
+                                        </select>
+                                    </div>
+                                    <div class="d-grid gap-2">
+                                        <button type="submit" class="btn btn-primary">Login</button>
+                                    </div>
+                                    <div class="text-center mt-3">
+                                        <a href="#" id="forgotPasswordLink">Forgot Password?</a>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Sign Up Tab -->
+                            <div class="tab-pane fade" id="signup" role="tabpanel">
+                                <h4 class="text-center mb-4">Create Your Account</h4>
+
+                                <div id="signupAlert" class="alert alert-success hidden" role="alert">
+                                    Account created successfully! You can now login.
+                                </div>
+
+                                <form id="signupForm">
+                                    <div class="mb-3">
+                                        <label for="signupUsername" class="form-label">Username</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                            <input type="text" class="form-control" id="signupUsername" required>
+                                        </div>
+                                        <div id="usernameError" class="validation-error"></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="signupEmail" class="form-label">Email Address</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                            <input type="email" class="form-control" id="signupEmail" required>
+                                        </div>
+                                        <div id="emailError" class="validation-error"></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="signupMobile" class="form-label">Mobile Number</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-phone"></i></span>
+                                            <input type="tel" class="form-control" id="signupMobile"
+                                                placeholder="1234567890" required>
+                                        </div>
+                                        <div id="mobileError" class="validation-error"></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="signupRole" class="form-label">Sign Up As</label>
+                                        <select class="form-select" id="signupRole" required>
+                                            <option value="">Select Role</option>
+                                            <option value="user">User</option>
+                                            <option value="owner">Owner</option>
+                                        </select>
+                                        <div id="roleError" class="validation-error"></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="signupPassword" class="form-label">Password</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                            <input type="password" class="form-control" id="signupPassword" required>
+                                        </div>
+                                        <div id="passwordError" class="validation-error"></div>
+                                        <div class="password-strength" id="passwordStrength"></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="signupConfirmPassword" class="form-label">Confirm Password</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                                            <input type="password" class="form-control" id="signupConfirmPassword"
+                                                required>
+                                        </div>
+                                        <div id="confirmPasswordError" class="validation-error"></div>
+                                    </div>
+                                    <div class="d-grid gap-2">
+                                        <button type="submit" class="btn btn-primary">Create Account</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Selection Section -->
+    <div id="locationSection" class="container mb-5 hidden">
+        <div class="location-input-section">
+            <div class="location-input-header">
+                <h3><i class="bi bi-geo-alt me-2"></i>Select Your Location</h3>
+                <p>Tell us where you are to find the best locations near you</p>
+            </div>
+
+            <div class="location-input-group">
+                <div class="input-group">
+                    <input type="text" class="form-control form-control-lg" id="locationInput"
+                        placeholder="e.g., Madurai, Chennai, Coimbatore, Viruthunagar">
+                    <button class="btn btn-primary btn-lg" type="button" id="useCurrentLocation">
+                        <i class="bi bi-geo-alt"></i> Use Current Location
+                    </button>
+                </div>
+                <div id="locationSuggestions" class="location-suggestions"></div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button class="btn btn-primary btn-lg" id="confirmLocation">
+                    <i class="bi bi-check-circle me-2"></i>Continue to Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboardSection" class="hidden">
+        <!-- Admin Dashboard -->
+        <!-- ✅ ADMIN DASHBOARD -->
+        <div id="adminDashboard" class="hidden">
+            <div class="dashboard-header">
+                <div class="dashboard-header-content">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h1>Admin Dashboard</h1>
+                            <p class="lead mb-0">Manage categories, subcategories, owners, and places</p>
+                        </div>
+                        <div>
+                            <span class="me-3">Welcome, <span id="adminName"></span></span>
+                            <button class="btn btn-light btn-sm" id="adminLogout">
+                                <i class="bi bi-box-arrow-right me-1"></i>Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container-fluid">
+                <div class="row">
+                    <!-- Sidebar -->
+                    <div class="col-md-3">
+                        <div class="dashboard-menu">
+                            <div class="menu-item active" data-section="places">
+                                <i class="bi bi-geo-alt"></i><span>View Places</span>
+                            </div>
+                            <div class="menu-item" data-section="addall">
+                                <i class="bi bi-plus-circle"></i><span>Add Place</span>
+                            </div>
+                            <div class="menu-item" data-section="users">
+                                <i class="bi bi-people"></i><span>Manage Users</span>
+                            </div>
+                            <div class="menu-item" id="adminLogoutMenu">
+                                <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Content -->
+                    <div class="col-md-9">
+
+
+                        <!-- ✅ VIEW PLACES -->
+                        <div id="adminPlacesSection" class="dashboard-section">
+                            <h2 class="section-title-main">
+                                <i class="bi bi-geo-alt me-2"></i>Places
+                            </h2>
+                            <div class="row" id="adminCategoriesList"></div>
+                            <div class="row hidden" id="adminPlacesList"></div>
+                        </div>
+
+                        <!-- ✅ ADD PLACE FORM -->
+                        <div id="adminAddAllSection" class="dashboard-section hidden">
+                            <h2 class="section-title-main">
+                                <i class="bi bi-plus-circle me-2"></i>Add New Place
+                            </h2>
+                            <div class="card">
+                                <div class="card-body">
+                                    <div id="addAllSuccess" class="alert alert-success hidden">
+                                        <i class="bi bi-check-circle-fill me-2"></i>
+                                        Place added successfully!
+                                    </div>
+
+                                    <form id="addAllForm">
+                                        <!-- Category -->
+                                        <div class="form-section">
+                                            <h5><i class="bi bi-tag me-2"></i>Category Info</h5>
+                                            <div class="mb-3">
+                                                <label class="form-label">Category Name</label>
+                                                <input type="text" class="form-control" id="addAllCategoryName"
+                                                    placeholder="e.g., Restaurant" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Subcategory Name</label>
+                                                <input type="text" class="form-control" id="addAllSubcategoryName"
+                                                    placeholder="e.g., Italian" required>
+                                            </div>
+                                        </div>
+
+                                        <!-- Owner -->
+                                        <div class="form-section">
+                                            <h5><i class="bi bi-person me-2"></i>Owner Info</h5>
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label">Owner Name</label>
+                                                    <input type="text" class="form-control" id="addAllOwnerName"
+                                                        placeholder="Owner's Name" required>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label">Owner Email</label>
+                                                    <input type="email" class="form-control" id="addAllOwnerEmail"
+                                                        placeholder="owner@example.com" required>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Owner Phone</label>
+                                                <input type="tel" class="form-control" id="addAllOwnerPhone"
+                                                    placeholder="9876543210" required>
+                                            </div>
+                                        </div>
+
+                                        <!-- Place -->
+                                        <div class="form-section">
+                                            <h5><i class="bi bi-building me-2"></i>Place Info</h5>
+                                            <div class="mb-3">
+                                                <label class="form-label">Place Name</label>
+                                                <input type="text" class="form-control" id="addAllLocationName"
+                                                    placeholder="e.g., Bella Italia" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Description</label>
+                                                <textarea class="form-control" id="addAllDescription" rows="2"
+                                                    placeholder="Describe this place" required></textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Price (₹)</label>
+                                                <input type="number" class="form-control" id="addAllPrice"
+                                                    placeholder="e.g., 1200" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">City</label>
+                                                <select class="form-select" id="addAllLocationCity" required>
+                                                    <option value="">Select City</option>
+                                                    <option value="Madurai">Madurai</option>
+                                                    <option value="Chennai">Chennai</option>
+                                                    <option value="Coimbatore">Coimbatore</option>
+                                                    <option value="Viruthunagar">Viruthunagar</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Address</label>
+                                                <textarea class="form-control" id="addAllLocationAddress" rows="2"
+                                                    placeholder="Full address" required></textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Image URL</label>
+                                                <input type="url" class="form-control" id="addAllImageURL"
+                                                    placeholder="https://example.com/image.jpg">
+                                            </div>
+                                        </div>
+
+                                        <div class="d-grid gap-2">
+                                            <button type="submit" class="btn btn-primary btn-lg">
+                                                <i class="bi bi-plus-circle me-2"></i>Add Place
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ✅ MANAGE USERS -->
+                        <div id="adminUsersSection" class="dashboard-section hidden">
+                            <h2 class="section-title-main">
+                                <i class="bi bi-people me-2"></i>Manage Users
+                            </h2>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover align-middle">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Location</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminUsersTableBody">
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted">Loading users...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Owner Dashboard -->
+        <div id="ownerDashboard" class="hidden">
+            <div class="dashboard-header">
+                <div class="dashboard-header-content">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h1>Owner Dashboard</h1>
+                            <p class="lead mb-0">Manage your locations and view booking status</p>
+                        </div>
+                        <div>
+                            <span class="me-3">Welcome, <span id="ownerName"></span></span>
+                            <button class="btn btn-light btn-sm" id="ownerLogout">
+                                <i class="bi bi-box-arrow-right me-1"></i>Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="dashboard-menu">
+                            <div class="menu-item active" data-section="addPlace">
+                                <i class="bi bi-plus-circle me-2"></i>
+                                <span>Add Place</span>
+                            </div>
+                            <div class="menu-item active" data-section="bookings">
+                                <i class="bi bi-calendar-check"></i>
+                                <span>View Bookings</span>
+                            </div>
+                            <div class="menu-item" data-section="places">
+                                <i class="bi bi-geo-alt"></i>
+                                <span>View My Places</span>
+                            </div>
+                            <div class="menu-item" id="ownerLogoutMenu">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span>Logout</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-9">
+
+                        <div id="ownerAddSection" class="dashboard-section">
+                            <h2 class="section-title-main">
+                                <i class="bi bi-plus-circle me-2"></i>Add New Place
+                            </h2>
+                            <div class="card">
+                                <div class="card-body">
+                                    <div id="addAllSuccess" class="alert alert-success hidden">
+                                        <i class="bi bi-check-circle-fill me-2"></i>
+                                        Place added successfully!
+                                    </div>
+
+                                    <form id="owneraddAllForm">
+                                        <!-- Category -->
+                                        <div class="form-section">
+                                            <h5><i class="bi bi-tag me-2"></i>Category Info</h5>
+                                            <div class="mb-3">
+                                                <label class="form-label">Category Name</label>
+                                                <input type="text" class="form-control" id="owneraddAllCategoryName"
+                                                    placeholder="e.g., Restaurant" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Subcategory Name</label>
+                                                <input type="text" class="form-control" id="owneraddAllSubcategoryName"
+                                                    placeholder="e.g., Italian" required>
+                                            </div>
+                                        </div>
+                                        <!-- Place -->
+                                        <div class="form-section">
+                                            <h5><i class="bi bi-building me-2"></i>Place Info</h5>
+                                            <div class="mb-3">
+                                                <label class="form-label">Place Name</label>
+                                                <input type="text" class="form-control" id="owneraddAllLocationName"
+                                                    placeholder="e.g., Bella Italia" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Description</label>
+                                                <textarea class="form-control" id="owneraddAllDescription" rows="2"
+                                                    placeholder="Describe this place" required></textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Price (₹)</label>
+                                                <input type="number" class="form-control" id="owneraddAllPrice"
+                                                    placeholder="e.g., 1200" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">City</label>
+                                                <select class="form-select" id="owneraddAllLocationCity" required>
+                                                    <option value="">Select City</option>
+                                                    <option value="Madurai">Madurai</option>
+                                                    <option value="Chennai">Chennai</option>
+                                                    <option value="Coimbatore">Coimbatore</option>
+                                                    <option value="Viruthunagar">Viruthunagar</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Address</label>
+                                                <textarea class="form-control" id="owneraddAllLocationAddress" rows="2"
+                                                    placeholder="Full address" required></textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Image URL</label>
+                                                <input type="url" class="form-control" id="owneraddAllImageURL"
+                                                    placeholder="https://example.com/image.jpg">
+                                            </div>
+                                        </div>
+
+                                        <div class="d-grid gap-2">
+                                            <button type="submit" class="btn btn-primary btn-lg">
+                                                <i class="bi bi-plus-circle me-2"></i>Add Place
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- View Bookings Section -->
+                        <div id="ownerBookingsSection" class="dashboard-section hidden">
+                            <h2 class="section-title-main">
+                                <i class="bi bi-calendar-check me-2"></i>Your Bookings
+                            </h2>
+
+                            <div class="row" id="ownerBookingsList">
+                                <!-- Bookings will be populated here -->
+                            </div>
+                        </div>
+
+                        <!-- View Places Section -->
+                        <div id="ownerPlacesSection" class="dashboard-section hidden">
+                            <h2 class="section-title-main">
+                                <i class="bi bi-geo-alt me-2"></i>My Places
+                            </h2>
+
+                            <div class="row" id="ownerPlacesList">
+                                <!-- Places will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- User Dashboard -->
+        <div id="userDashboard" class="hidden">
+            <div class="dashboard-header">
+                <div class="dashboard-header-content">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h1>User Dashboard</h1>
+                            <p class="lead mb-0">Discover and book amazing locations near you</p>
+                        </div>
+                        <div>
+                            <span class="me-3">Welcome, <span id="userName"></span></span>
+                            <button class="btn btn-light btn-sm" id="userLogout">
+                                <i class="bi bi-box-arrow-right me-1"></i>Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="dashboard-menu">
+                            <!-- <div class="menu-item active" data-section="places">
+                                <i class="bi bi-geo-alt"></i>
+                                <span>View Places</span>
+                            </div> -->
+                            <div class="menu-item" data-section="book">
+                                <i class="bi bi-calendar-plus"></i>
+                                <span>Book Places</span>
+                            </div>
+                            <div class="menu-item" data-section="past-bookings">
+                                <i class="bi bi-clock-history"></i>
+                                <span>Past Bookings</span>
+                            </div>
+                            <div class="menu-item" id="userLogoutMenu">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span>Logout</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-9">
+                        <!-- View Places Section -->
+                        <div id="userPlacesSection" class="dashboard-section">
+                            <h2 class="section-title-main">
+                                <i class="bi bi-geo-alt me-2"></i>Places Near <span id="userLocation"></span>
+                            </h2>
+
+                            <div class="row" id="userCategoriesList">
+                                <!-- Categories will be populated here -->
+                            </div>
+
+                            <div class="row hidden" id="userPlacesList">
+                                <!-- Places will be populated here -->
+                            </div>
+                        </div>
+
+                        <!-- Book Places Section -->
+                        <div id="userBookSection" class="dashboard-section hidden">
+                            <h2 class="section-title-main">
+                                <i class="bi bi-calendar-plus me-2"></i>Book a Place
+                            </h2>
+
+                            <div class="location-input-section">
+                                <div class="location-input-header">
+                                    <h5>Find Places Near You</h5>
+                                    <p>Enter your location to discover amazing places nearby</p>
+                                </div>
+
+                                <div class="location-input-group">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="userLocationInput"
+                                            placeholder="e.g., Madurai, Chennai, Coimbatore, Viruthunagar">
+                                        <button class="btn btn-primary" type="button" id="userUseCurrentLocation">
+                                            <i class="bi bi-geo-alt"></i> Use Current Location
+                                        </button>
+                                    </div>
+                                    <div id="userLocationSuggestions" class="location-suggestions"></div>
+                                </div>
+
+                                <div class="text-center mt-4">
+                                    <button class="btn btn-primary" id="findUserPlaces">
+                                        <i class="bi bi-search me-2"></i>Find Places
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mt-4" id="userBookPlacesList">
+                                <!-- Places will be populated here -->
+                            </div>
+                        </div>
+
+                        <!-- Past Bookings Section -->
+                        <div id="userPastBookingsSection" class="dashboard-section hidden">
+                            <h2 class="section-title-main">
+                                <i class="bi bi-clock-history me-2"></i>Past Bookings
+                            </h2>
+
+                            <div class="container mt-4">
+                                <h4 class="mb-3">Your Bookings</h4>
+
+                                <!-- Pending Bookings -->
+                                <div class="mb-5">
+                                    <h5 class="text-warning mb-3">Pending Bookings</h5>
+                                    <div class="row" id="userPendingBookingsList">
+                                        <!-- Pending bookings will be populated here -->
+                                    </div>
+                                </div>
+
+                                <!-- Past / Completed Bookings -->
+                                <div>
+                                    <h5 class="text-success mb-3">Completed / Past Bookings</h5>
+                                    <div class="row" id="userPastBookingsList">
+                                        <!-- Past bookings will be populated here -->
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Details Modal -->
+    <div class="modal fade" id="locationDetailsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalLocationName">Location Name</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <img src="https://images.unsplash.com/photo-1557682257-2f9c37a3a5f3?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                                class="img-fluid rounded mb-3" alt="Location Image">
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Details</h5>
+                            <p><strong>Category:</strong> <span id="modalLocationCategory"></span></p>
+                            <p><strong>Subcategory:</strong> <span id="modalLocationSubcategory"></span></p>
+                            <p><strong>Owner:</strong> <span id="modalLocationOwner"></span></p>
+                            <p><strong>Owner Contact:</strong> <span id="modalLocationOwnerContact"></span></p>
+                            <p><strong>Address:</strong> <span id="modalLocationAddress"></span></p>
+                            <p><strong>City:</strong> <span id="modalLocationCity"></span></p>
+
+                            <h5 class="mt-4">Rating & Reviews</h5>
+                            <div class="mb-3">
+                                <div class="rating mb-2" id="modalLocationRating">
+                                    <!-- Stars will be populated here -->
+                                </div>
+                                <p><strong id="modalLocationRatingScore">0/5</strong> - <span
+                                        id="modalLocationReviewCount">0 reviews</span></p>
+                            </div>
+
+                            <h5>Availability</h5>
+                            <p id="modalLocationAvailability">Open 24/7</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary book-location-btn user-only" id="bookLocationBtn">Book
+                        Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Modal -->
+    <div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Write a Review</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="reviewForm">
+                        <div class="mb-3">
+                            <label class="form-label">Rating</label>
+                            <div class="rating-input">
+                                <i class="bi bi-star rating-star" data-rating="1"
+                                    style="cursor: pointer; font-size: 1.5rem; margin-right: 0.5rem;"></i>
+                                <i class="bi bi-star rating-star" data-rating="2"
+                                    style="cursor: pointer; font-size: 1.5rem; margin-right: 0.5rem;"></i>
+                                <i class="bi bi-star rating-star" data-rating="3"
+                                    style="cursor: pointer; font-size: 1.5rem; margin-right: 0.5rem;"></i>
+                                <i class="bi bi-star rating-star" data-rating="4"
+                                    style="cursor: pointer; font-size: 1.5rem; margin-right: 0.5rem;"></i>
+                                <i class="bi bi-star rating-star" data-rating="5"
+                                    style="cursor: pointer; font-size: 1.5rem; margin-right: 0.5rem;"></i>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reviewTitle" class="form-label">Review Title</label>
+                            <input type="text" class="form-control" id="reviewTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reviewComment" class="form-label">Your Review</label>
+                            <textarea class="form-control" id="reviewComment" rows="3" required></textarea>
+                        </div>
+                        <input type="hidden" id="reviewLocationId">
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="submitReviewBtn">Submit Review</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>SPOT AND BOOK</h5>
+                    <p>Discover and book amazing locations and services near you with ease.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white">Home</a></li>
+                        <li><a href="#" class="text-white">About Us</a></li>
+                        <li><a href="#" class="text-white">Contact</a></li>
+                        <li><a href="#" class="text-white">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Us</h5>
+                    <p><i class="bi bi-envelope me-2"></i> info@spotandbook.com</p>
+                    <p><i class="bi bi-telephone me-2"></i> +1 (555) 123-4567</p>
+                    <p><i class="bi bi-geo-alt me-2"></i> 123 Booking Street, City, Country</p>
+                </div>
+            </div>
+            <hr class="bg-white">
+            <div class="text-center">
+                <p>&copy; 2023 SPOT AND BOOK. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/data/mockData.js"></script>
+    <script src="js/utils/validation.js"></script>
+    <script src="js/modules/auth.js"></script>
+    <script src="js/modules/locationSelection.js"></script>
+    <script src="js/modules/adminDashboard.js"></script>
+    <script src="js/modules/ownerDashboard.js"></script>
+    <script src="js/modules/userDashboard.js"></script>
+    <script src="js/modules/modals.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
